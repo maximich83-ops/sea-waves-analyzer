@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} — {{.Subject}}</title>
+  <style>
+    :root { color-scheme: light; --sea: #0b3954; --sea-2: #087e8b; --ink: #13293d; --muted: #4a5d70;
+            --line: #d5e1ea; --bg: #eef4f8; --danger: #9b1d20; --danger-bg: #fdecea; --ok-bg: #e8f5ee; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+           font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; line-height: 1.5; }
+    header { background: var(--sea); color: #fff; padding: 28px 20px; }
+    header .inner, main { max-width: 1040px; margin: 0 auto; }
+    .eyebrow { margin: 0; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+    h1 { margin: 6px 0 4px; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+    .subject { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+    main { padding: 24px 20px 40px; }
+    section { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    .meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+    .meta dt { color: var(--muted); }
+    .meta dd { margin: 0; overflow-wrap: anywhere; }
+    .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .card { background: #f4f9fb; border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+    .card span { display: block; color: var(--muted); font-size: .9rem; }
+    .card strong { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+    .alert { border-left: 6px solid var(--danger); background: var(--danger-bg); }
+    .calm { border-left: 6px solid var(--sea-2); background: var(--ok-bg); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    caption { text-align: left; color: var(--muted); padding-bottom: 8px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: var(--sea); color: #fff; font-weight: 600; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.danger td { background: var(--danger-bg); }
+    .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .85rem; border: 1px solid var(--line); }
+    .tag.danger { color: var(--danger); border-color: var(--danger); font-weight: 600; }
+    footer { color: var(--muted); font-size: .9rem; }
+    @media (max-width: 760px) { .cards { grid-template-columns: repeat(2, 1fr); } .meta { grid-template-columns: 1fr; } }
+    @media print { body { background: #fff; } header { background: #fff; color: var(--ink); border-bottom: 2px solid var(--ink); }
+                   section { break-inside: avoid; border: 0; padding: 0; } th { background: #fff; color: var(--ink); border-bottom: 2px solid var(--ink); } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <p class="eyebrow">Варіант {{.VariantID}} · {{.VariantName}}</p>
+    <h1>{{.Title}}</h1>
+    <p class="subject">Акваторія: {{.Subject}}</p>
+  </div>
+</header>
+<main>
+  <section aria-labelledby="h-meta">
+    <h2 id="h-meta">Походження даних</h2>
+    <dl class="meta">
+      <dt>Джерело набору</dt><dd>{{.Origin}}</dd>
+      <dt>Seed</dt><dd>{{.Seed}}</dd>
+      <dt>Режим запуску</dt><dd>{{.Mode}} — {{.ModeNote}}</dd>
+      <dt>Час отримання даних</dt><dd><time datetime="{{.AcquiredAt.RFC3339}}">{{.AcquiredAt.Human}}</time></dd>
+      <dt>Час створення звіту</dt><dd><time datetime="{{.GeneratedAt.RFC3339}}">{{.GeneratedAt.Human}}</time></dd>
+    </dl>
+  </section>
+
+  {{if gt .DangerousCount 0}}
+  <section class="alert" aria-labelledby="h-alert">
+    <h2 id="h-alert">Увага: небезпечні хвилі</h2>
+    <p>Виявлено {{.DangerousCount}} хвиль(і) понад 5 м.</p>
+  </section>
+  {{else}}
+  <section class="calm">
+    <p>Небезпечних хвиль (понад 5 м) не виявлено.</p>
+  </section>
+  {{end}}
+
+  <section aria-labelledby="h-stats">
+    <h2 id="h-stats">Основні показники</h2>
+    <div class="cards">
+      <div class="card"><span>Кількість</span><strong>{{.Count}}</strong></div>
+      <div class="card"><span>Сума, {{.Unit}}</span><strong>{{.Sum}}</strong></div>
+      <div class="card"><span>Мінімум, {{.Unit}}</span><strong>{{.Min}}</strong></div>
+      <div class="card"><span>Максимум, {{.Unit}}</span><strong>{{.Max}}</strong></div>
+      <div class="card"><span>Середнє, {{.Unit}}</span><strong>{{.Mean}}</strong></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-cat">
+    <h2 id="h-cat">Категорії</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Категорія</th><th scope="col">Діапазон</th><th scope="col" class="num">Кількість</th></tr></thead>
+        <tbody>
+        {{range .Categories}}
+          <tr{{if .Dangerous}} class="danger"{{end}}><td>{{.Name}}</td><td>{{.Range}}</td><td class="num">{{.Count}}</td></tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-rep">
+    <h2 id="h-rep">Повтори</h2>
+    {{if .Repeats}}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col" class="num">Висота, {{.Unit}}</th><th scope="col" class="num">Кількість разів</th><th scope="col" class="num">Однакових пар</th></tr></thead>
+        <tbody>
+        {{range .Repeats}}
+          <tr><td class="num">{{.Height}}</td><td class="num">{{.Occurrences}}</td><td class="num">{{.Pairs}}</td></tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+    <p>Усього однакових пар: {{.TotalPairs}}.</p>
+    {{else}}
+    <p>Повторів немає: усі значення різні.</p>
+    {{end}}
+  </section>
+
+  {{with .Limit}}
+  <section aria-labelledby="h-limit">
+    <h2 id="h-limit">Перша хвиля, вища за поріг</h2>
+    {{if .Found}}<p>Перша хвиля, вища за {{.Value}} м, має номер {{.Position}}.</p>{{else}}<p>Хвиль, вищих за {{.Value}} м, немає.</p>{{end}}
+  </section>
+  {{end}}
+
+  <section aria-labelledby="h-values">
+    <h2 id="h-values">Вихідні значення</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Усі {{.Count}} значень у порядку отримання.</caption>
+        <thead><tr><th scope="col" class="num">№</th><th scope="col" class="num">Висота, {{.Unit}}</th><th scope="col">Категорія</th></tr></thead>
+        <tbody>
+        {{range .Values}}
+          <tr{{if .Dangerous}} class="danger"{{end}}><td class="num">{{.Position}}</td><td class="num">{{.Height}}</td><td><span class="tag{{if .Dangerous}} danger{{end}}">{{.Category}}</span></td></tr>
+        {{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-notes">
+    <h2 id="h-notes">Пояснення</h2>
+    <ul>
+      <li>Сума, мінімум, максимум і середнє обчислено Go-програмою з усіх вихідних значень; у звіті не зберігаються готові відповіді.</li>
+      <li>Висоти показано з одним знаком після крапки, показники — з двома. Округлення лише для відображення.</li>
+      <li>Однакові пари для значення, що трапилося n разів, рахуються як n·(n−1)/2.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Звіт сформовано утилітою sea-waves-analyzer. Документ самодостатній: стилі вбудовано, мережа й JavaScript не потрібні.</p>
+  </footer>
+</main>
+</body>
+</html>

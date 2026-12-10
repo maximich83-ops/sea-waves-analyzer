@@ -34,6 +34,22 @@ func (c WaveCategory) String() string {
 	}
 }
 
+// Range повертає діапазон висот категорії українською для пояснень у звітах.
+func (c WaveCategory) Range() string {
+	switch c {
+	case Calm:
+		return "до 0,5 м"
+	case Small:
+		return "0,6–2 м"
+	case Significant:
+		return "2,1–5 м"
+	case Dangerous:
+		return "понад 5 м"
+	default:
+		return "—"
+	}
+}
+
 // Classify визначає категорію висоти. Межі включні: 0,5 → спокійно,
 // 2,0 → невеликі хвилі, 5,0 → значні, усе більше 5,0 → небезпечні.
 // Значення між межами таблиці (наприклад 0,55) потрапляють у вищу категорію.
