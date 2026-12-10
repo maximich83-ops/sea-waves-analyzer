@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Аналіз висот морських хвиль — Чорне море</title>
+  <style>
+    :root { color-scheme: light; --sea: #0b3954; --sea-2: #087e8b; --ink: #13293d; --muted: #4a5d70;
+            --line: #d5e1ea; --bg: #eef4f8; --danger: #9b1d20; --danger-bg: #fdecea; --ok-bg: #e8f5ee; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+           font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; line-height: 1.5; }
+    header { background: var(--sea); color: #fff; padding: 28px 20px; }
+    header .inner, main { max-width: 1040px; margin: 0 auto; }
+    .eyebrow { margin: 0; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+    h1 { margin: 6px 0 4px; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+    .subject { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+    main { padding: 24px 20px 40px; }
+    section { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; }
+    .meta { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+    .meta dt { color: var(--muted); }
+    .meta dd { margin: 0; overflow-wrap: anywhere; }
+    .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .card { background: #f4f9fb; border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+    .card span { display: block; color: var(--muted); font-size: .9rem; }
+    .card strong { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+    .alert { border-left: 6px solid var(--danger); background: var(--danger-bg); }
+    .calm { border-left: 6px solid var(--sea-2); background: var(--ok-bg); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    caption { text-align: left; color: var(--muted); padding-bottom: 8px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: var(--sea); color: #fff; font-weight: 600; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    table.compact { width: auto; min-width: min(100%, 420px); }
+    .nowrap { white-space: nowrap; }
+    tr.danger td { background: var(--danger-bg); }
+    .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .85rem; border: 1px solid var(--line); }
+    .tag.danger { color: var(--danger); border-color: var(--danger); font-weight: 600; }
+    footer { color: var(--muted); font-size: .9rem; }
+    @media (max-width: 760px) { .cards { grid-template-columns: repeat(2, 1fr); } .meta { grid-template-columns: 1fr; } }
+    @media print { body { background: #fff; } header { background: #fff; color: var(--ink); border-bottom: 2px solid var(--ink); }
+                   section { break-inside: avoid; border: 0; padding: 0; } th { background: #fff; color: var(--ink); border-bottom: 2px solid var(--ink); } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <p class="eyebrow">Варіант 5 · Морські хвилі</p>
+    <h1>Аналіз висот морських хвиль</h1>
+    <p class="subject">Акваторія: Чорне море</p>
+  </div>
+</header>
+<main>
+  <section aria-labelledby="h-meta">
+    <h2 id="h-meta">Походження даних</h2>
+    <dl class="meta">
+      <dt>Джерело набору</dt><dd>навчальний генератор waves</dd>
+      <dt>Seed</dt><dd>42</dd>
+      <dt>Режим запуску</dt><dd>offline — дані прочитано зі збереженого JSON-файла, генератор не викликався</dd>
+      <dt>Час отримання даних</dt><dd><time datetime="2026-12-10T10:22:15&#43;02:00">10.12.2026 10:22:15 (UTC&#43;02:00)</time></dd>
+      <dt>Час створення звіту</dt><dd><time datetime="2026-12-10T10:23:02&#43;02:00">10.12.2026 10:23:02 (UTC&#43;02:00)</time></dd>
+    </dl>
+  </section>
+
+  
+  <section class="alert" aria-labelledby="h-alert">
+    <h2 id="h-alert">Увага: небезпечні хвилі</h2>
+    <p>Хвиль понад 5 м: <strong>9</strong> із 20. Їх позначено в таблиці вихідних значень словом «небезпечні».</p>
+  </section>
+  
+
+  <section aria-labelledby="h-stats">
+    <h2 id="h-stats">Основні показники</h2>
+    <div class="cards">
+      <div class="card"><span>Кількість</span><strong>20</strong></div>
+      <div class="card"><span>Сума, м</span><strong>110.80</strong></div>
+      <div class="card"><span>Мінімум, м</span><strong>0.20</strong></div>
+      <div class="card"><span>Максимум, м</span><strong>11.80</strong></div>
+      <div class="card"><span>Середнє, м</span><strong>5.54</strong></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-cat">
+    <h2 id="h-cat">Категорії</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Категорія</th><th scope="col">Діапазон</th><th scope="col" class="num">Кількість</th></tr></thead>
+        <tbody>
+        
+          <tr><td>спокійно</td><td class="nowrap">до 0,5 м</td><td class="num">2</td></tr>
+        
+          <tr><td>невеликі хвилі</td><td class="nowrap">0,6–2 м</td><td class="num">2</td></tr>
+        
+          <tr><td>значні</td><td class="nowrap">2,1–5 м</td><td class="num">7</td></tr>
+        
+          <tr class="danger"><td>небезпечні</td><td class="nowrap">понад 5 м</td><td class="num">9</td></tr>
+        
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-rep">
+    <h2 id="h-rep">Повтори</h2>
+    
+    <div class="table-wrap">
+      <table class="compact">
+        <caption>За зростанням висоти.</caption>
+        <thead><tr><th scope="col" class="num">Висота, м</th><th scope="col" class="num">Кількість разів</th><th scope="col" class="num">Однакових пар</th></tr></thead>
+        <tbody>
+        
+          <tr><td class="num">1.1</td><td class="num">2</td><td class="num">1</td></tr>
+        
+          <tr><td class="num">7.8</td><td class="num">3</td><td class="num">3</td></tr>
+        
+        </tbody>
+      </table>
+    </div>
+    <p>Усього однакових пар: 4.</p>
+    
+  </section>
+
+  
+
+  <section aria-labelledby="h-values">
+    <h2 id="h-values">Вихідні значення</h2>
+    <div class="table-wrap">
+      <table class="compact">
+        <caption>Усі 20 значень у порядку отримання; позиція — номер у наборі.</caption>
+        <thead><tr><th scope="col" class="num">№</th><th scope="col" class="num">Висота, м</th><th scope="col">Категорія</th></tr></thead>
+        <tbody>
+        
+          <tr><td class="num">1</td><td class="num">3.8</td><td><span class="tag">значні</span></td></tr>
+        
+          <tr class="danger"><td class="num">2</td><td class="num">7.8</td><td><span class="tag danger">небезпечні</span></td></tr>
+        
+          <tr><td class="num">3</td><td class="num">1.1</td><td><span class="tag">невеликі хвилі</span></td></tr>
+        
+          <tr class="danger"><td class="num">4</td><td class="num">9.5</td><td><span class="tag danger">небезпечні</span></td></tr>
+        
+          <tr><td class="num">5</td><td class="num">2.2</td><td><span class="tag">значні</span></td></tr>
+        
+          <tr class="danger"><td class="num">6</td><td class="num">7.8</td><td><span class="tag danger">небезпечні</span></td></tr>
+        
+          <tr><td class="num">7</td><td class="num">3.4</td><td><span class="tag">значні</span></td></tr>
+        
+          <tr><td class="num">8</td><td class="num">4.8</td><td><span class="tag">значні</span></td></tr>
+        
+          <tr class="danger"><td class="num">9</td><td class="num">8.3</td><td><span class="tag danger">небезпечні</span></td></tr>
+        
+          <tr><td class="num">10</td><td class="num">0.5</td><td><span class="tag">спокійно</span></td></tr>
+        
+          <tr><td class="num">11</td><td class="num">0.2</td><td><span class="tag">спокійно</span></td></tr>
+        
+          <tr><td class="num">12</td><td class="num">2.1</td><td><span class="tag">значні</span></td></tr>
+        
+          <tr class="danger"><td class="num">13</td><td class="num">11.7</td><td><span class="tag danger">небезпечні</span></td></tr>
+        
+          <tr class="danger"><td class="num">14</td><td class="num">10.1</td><td><span class="tag danger">небезпечні</span></td></tr>
+        
+          <tr><td class="num">15</td><td class="num">2.7</td><td><span class="tag">значні</span></td></tr>
+        
+          <tr class="danger"><td class="num">16</td><td class="num">11.8</td><td><span class="tag danger">небезпечні</span></td></tr>
+        
+          <tr class="danger"><td class="num">17</td><td class="num">10.9</td><td><span class="tag danger">небезпечні</span></td></tr>
+        
+          <tr><td class="num">18</td><td class="num">3.2</td><td><span class="tag">значні</span></td></tr>
+        
+          <tr class="danger"><td class="num">19</td><td class="num">7.8</td><td><span class="tag danger">небезпечні</span></td></tr>
+        
+          <tr><td class="num">20</td><td class="num">1.1</td><td><span class="tag">невеликі хвилі</span></td></tr>
+        
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-notes">
+    <h2 id="h-notes">Пояснення</h2>
+    <ul>
+      <li>Усі показники обчислено Go-програмою з вихідних значень під час цього запуску; JSON-набір зберігає лише первинні дані, не готові відповіді.</li>
+      <li>Кількість — число значень у наборі; середнє — сума, поділена на кількість.</li>
+      <li>Межі категорій включні: 0,5 м — ще «спокійно», 2,0 м — «невеликі хвилі», 5,0 м — «значні».</li>
+      <li>Однакові пари для значення, що трапилося n разів, рахуються як n·(n−1)/2.</li>
+      <li>Висоти показано з одним знаком після крапки, показники — з двома, як у консолі. Округлення лише для відображення.</li>
+      <li>Час отримання даних — момент генерації набору, він зберігається в JSON і не змінюється. Час створення звіту — момент цього запуску.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Звіт сформовано утилітою sea-waves-analyzer. Документ самодостатній: стилі вбудовано, мережа й JavaScript не потрібні.</p>
+  </footer>
+</main>
+</body>
+</html>

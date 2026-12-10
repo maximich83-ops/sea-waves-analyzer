@@ -5,3 +5,7 @@ swa
 # Налаштування IDE
 .vscode/
 .idea/
+
+# Результати ручних запусків у корені проєкту
+/dataset*.json
+/report*.html
