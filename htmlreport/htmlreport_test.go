@@ -56,7 +56,7 @@ func TestReportContent(t *testing.T) {
 		"<strong>5</strong>", "<strong>11.80</strong>", "<strong>0.40</strong>", "<strong>6.00</strong>", "<strong>2.36</strong>",
 		"1.2</td><td class=\"num\">2</td><td class=\"num\">1</td>", // повтор 1.2 ×2, 1 пара
 		"Перша хвиля, вища за 2.0 м, має номер 3",
-		"Виявлено 1",
+		"Хвиль понад 5 м: <strong>1</strong> із 5",
 	)
 	// Значення у порядку отримання.
 	order := []string{">0.4<", ">1.2<", ">3.0<", ">6.0<"}
@@ -80,8 +80,8 @@ func TestNoRepeatsAndZeroCategory(t *testing.T) {
 	mustContain(t, html,
 		"Повторів немає",
 		"Небезпечних хвиль (понад 5 м) не виявлено",
-		"<td>небезпечні</td><td>понад 5 м</td><td class=\"num\">0</td>",
-		"<td>спокійно</td><td>до 0,5 м</td><td class=\"num\">0</td>",
+		"<td>небезпечні</td><td class=\"nowrap\">понад 5 м</td><td class=\"num\">0</td>",
+		"<td>спокійно</td><td class=\"nowrap\">до 0,5 м</td><td class=\"num\">0</td>",
 		strings.TrimSpace(long),
 	)
 }

@@ -33,6 +33,8 @@
     th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
     th { background: var(--sea); color: #fff; font-weight: 600; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
+    table.compact { width: auto; min-width: min(100%, 420px); }
+    .nowrap { white-space: nowrap; }
     tr.danger td { background: var(--danger-bg); }
     .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .85rem; border: 1px solid var(--line); }
     .tag.danger { color: var(--danger); border-color: var(--danger); font-weight: 600; }
@@ -65,7 +67,7 @@
   {{if gt .DangerousCount 0}}
   <section class="alert" aria-labelledby="h-alert">
     <h2 id="h-alert">Увага: небезпечні хвилі</h2>
-    <p>Виявлено {{.DangerousCount}} хвиль(і) понад 5 м.</p>
+    <p>Хвиль понад 5 м: <strong>{{.DangerousCount}}</strong> із {{.Count}}. Їх позначено в таблиці вихідних значень словом «небезпечні».</p>
   </section>
   {{else}}
   <section class="calm">
@@ -91,7 +93,7 @@
         <thead><tr><th scope="col">Категорія</th><th scope="col">Діапазон</th><th scope="col" class="num">Кількість</th></tr></thead>
         <tbody>
         {{range .Categories}}
-          <tr{{if .Dangerous}} class="danger"{{end}}><td>{{.Name}}</td><td>{{.Range}}</td><td class="num">{{.Count}}</td></tr>
+          <tr{{if .Dangerous}} class="danger"{{end}}><td>{{.Name}}</td><td class="nowrap">{{.Range}}</td><td class="num">{{.Count}}</td></tr>
         {{end}}
         </tbody>
       </table>
@@ -102,7 +104,8 @@
     <h2 id="h-rep">Повтори</h2>
     {{if .Repeats}}
     <div class="table-wrap">
-      <table>
+      <table class="compact">
+        <caption>За зростанням висоти.</caption>
         <thead><tr><th scope="col" class="num">Висота, {{.Unit}}</th><th scope="col" class="num">Кількість разів</th><th scope="col" class="num">Однакових пар</th></tr></thead>
         <tbody>
         {{range .Repeats}}
@@ -127,8 +130,8 @@
   <section aria-labelledby="h-values">
     <h2 id="h-values">Вихідні значення</h2>
     <div class="table-wrap">
-      <table>
-        <caption>Усі {{.Count}} значень у порядку отримання.</caption>
+      <table class="compact">
+        <caption>Усі {{.Count}} значень у порядку отримання; позиція — номер у наборі.</caption>
         <thead><tr><th scope="col" class="num">№</th><th scope="col" class="num">Висота, {{.Unit}}</th><th scope="col">Категорія</th></tr></thead>
         <tbody>
         {{range .Values}}
@@ -142,9 +145,12 @@
   <section aria-labelledby="h-notes">
     <h2 id="h-notes">Пояснення</h2>
     <ul>
-      <li>Сума, мінімум, максимум і середнє обчислено Go-програмою з усіх вихідних значень; у звіті не зберігаються готові відповіді.</li>
-      <li>Висоти показано з одним знаком після крапки, показники — з двома. Округлення лише для відображення.</li>
+      <li>Усі показники обчислено Go-програмою з вихідних значень під час цього запуску; JSON-набір зберігає лише первинні дані, не готові відповіді.</li>
+      <li>Кількість — число значень у наборі; середнє — сума, поділена на кількість.</li>
+      <li>Межі категорій включні: 0,5 м — ще «спокійно», 2,0 м — «невеликі хвилі», 5,0 м — «значні».</li>
       <li>Однакові пари для значення, що трапилося n разів, рахуються як n·(n−1)/2.</li>
+      <li>Висоти показано з одним знаком після крапки, показники — з двома, як у консолі. Округлення лише для відображення.</li>
+      <li>Час отримання даних — момент генерації набору, він зберігається в JSON і не змінюється. Час створення звіту — момент цього запуску.</li>
     </ul>
   </section>
 
