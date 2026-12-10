@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 )
 
 // fakeSource — статичне джерело даних для тестів CLI без випадковості.
@@ -12,14 +13,25 @@ type fakeSource struct {
 	heights []float64
 	err     error
 	seeded  bool // чи викликався GenerateWithSeed
+	calls   int  // скільки разів викликано генератор
+}
+
+// fixedNow — фіксований час для відтворюваних тестів.
+var fixedNow = time.Date(2026, 12, 10, 10, 0, 0, 0, time.FixedZone("EET", 2*60*60))
+
+// testEnv повертає залежності запуску з тестовим джерелом і фіксованим годинником.
+func testEnv(src *fakeSource) env {
+	return env{src: src, now: func() time.Time { return fixedNow }}
 }
 
 func (f *fakeSource) Generate(count int, seaArea string) ([]float64, error) {
+	f.calls++
 	return f.heights, f.err
 }
 
 func (f *fakeSource) GenerateWithSeed(count int, seaArea string, seed int64) ([]float64, error) {
 	f.seeded = true
+	f.calls++
 	return f.heights, f.err
 }
 
@@ -77,7 +89,7 @@ func TestRun(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			var stdout, stderr bytes.Buffer
-			code := run(tt.args, &stdout, &stderr, tt.src)
+			code := run(tt.args, &stdout, &stderr, testEnv(tt.src))
 
 			if code != tt.wantCode {
 				t.Errorf("exit code = %d, want %d\nstderr: %s", code, tt.wantCode, stderr.String())
@@ -108,7 +120,7 @@ func checkStream(t *testing.T, name, got, want string) {
 func TestReportHasNoANSI(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	run([]string{"analyze", "--count", "5", "--subject", "A"}, &stdout, &stderr,
-		&fakeSource{heights: []float64{0.4, 1.2, 3.0, 6.0, 1.2}})
+		testEnv(&fakeSource{heights: []float64{0.4, 1.2, 3.0, 6.0, 1.2}}))
 	if strings.Contains(stdout.String(), "\x1b[") {
 		t.Errorf("stdout contains an ANSI sequence:\n%q", stdout.String())
 	}
