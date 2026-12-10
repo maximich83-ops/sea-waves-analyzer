@@ -97,6 +97,8 @@ type analyzeOptions struct {
 	useSeed  bool
 	limit    float64
 	useLimit bool
+	gt       float64
+	useGT    bool
 }
 
 // parseAnalyzeArgs читає й перевіряє прапорці analyze.
@@ -108,6 +110,7 @@ func parseAnalyzeArgs(args []string) (analyzeOptions, error) {
 	subject := fs.String("subject", "", "назва морської акваторії, обов'язковий")
 	seed := fs.Int64("seed", 0, "фіксований seed для відтворюваної генерації")
 	limit := fs.Float64("limit", 0, "порогова висота для пошуку першої вищої хвилі, м")
+	gt := fs.Float64("gt", 0, "мінімальна висота для фільтрації хвиль, м")
 
 	if err := fs.Parse(args); err != nil {
 		return analyzeOptions{}, err
@@ -144,6 +147,7 @@ func parseAnalyzeArgs(args []string) (analyzeOptions, error) {
 		count: *count, seaArea: area,
 		seed: *seed, useSeed: set["seed"],
 		limit: *limit, useLimit: set["limit"],
+		gt: *gt, useGT: set["gt"],
 	}, nil
 }
 
@@ -186,6 +190,10 @@ func runAnalyze(args []string, stdout, stderr io.Writer, src waveSource) int {
 		} else {
 			fmt.Fprintf(stdout, "\nХвиль, вищих за %.1f м, немає\n", opts.limit)
 		}
+	}
+	if opts.useGT {
+		above := analyzer.GreaterThan(series.Heights(), opts.gt)
+		fmt.Fprintf(stdout, "\nХвилі вищі за %.1f м (%d): %v\n", opts.gt, len(above), above)
 	}
 	return exitOK
 }
