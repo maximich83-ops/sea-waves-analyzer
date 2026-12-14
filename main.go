@@ -81,6 +81,8 @@ func run(args []string, stdout, stderr io.Writer, e env) int {
 	switch args[0] {
 	case "analyze":
 		return runAnalyze(args[1:], stdout, stderr, e)
+	case "repack":
+		return runRepack(args[1:], stdout, stderr)
 	case "help", "-h", "-help", "--help":
 		if len(args) > 1 {
 			fmt.Fprintf(stderr, "помилка: help не приймає аргументів: %q\n", args[1:])
@@ -214,6 +216,87 @@ func parseAnalyzeArgs(args []string) (analyzeOptions, error) {
 		return analyzeOptions{}, errors.New("--save і --report не можуть вказувати на той самий файл")
 	}
 	return opts, nil
+}
+
+// parseRepackArgs читає й перевіряє прапорці repack: обидва шляхи обов'язкові,
+// непорожні й різні. Повертає flag.ErrHelp, якщо запрошено довідку.
+func parseRepackArgs(args []string) (input, output string, err error) {
+	fs := flag.NewFlagSet("repack", flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	in := fs.String("input", "", "наявний JSON-набір (обов'язковий)")
+	out := fs.String("output", "", "новий JSON-файл з відступом у два пробіли (обов'язковий)")
+	if err := fs.Parse(args); err != nil {
+		return "", "", err
+	}
+	if fs.NArg() > 0 {
+		return "", "", fmt.Errorf("зайві аргументи: %q", fs.Args())
+	}
+	set := map[string]bool{}
+	fs.Visit(func(f *flag.Flag) { set[f.Name] = true })
+	var missing []string
+	for _, name := range []string{"input", "output"} {
+		if !set[name] {
+			missing = append(missing, "--"+name)
+		}
+	}
+	if len(missing) > 0 {
+		return "", "", fmt.Errorf("відсутні обов'язкові прапорці: %s", strings.Join(missing, ", "))
+	}
+	for name, v := range map[string]string{"input": *in, "output": *out} {
+		if strings.TrimSpace(v) == "" {
+			return "", "", fmt.Errorf("шлях --%s не може бути порожнім", name)
+		}
+	}
+	if samePath(*in, *out) {
+		return "", "", errors.New("--output не може збігатися з --input")
+	}
+	return *in, *out, nil
+}
+
+// runRepack завантажує набір, перевіряє його за чинною схемою й записує
+// у новий файл з відступом у два пробіли. Усі поля (час отримання, seed,
+// походження, порядок і повтори значень) переносяться без змін.
+func runRepack(args []string, stdout, stderr io.Writer) int {
+	input, output, err := parseRepackArgs(args)
+	if errors.Is(err, flag.ErrHelp) {
+		printRepackUsage(stdout)
+		return exitOK
+	}
+	if err != nil {
+		fmt.Fprintf(stderr, "помилка: %v\n", err)
+		fmt.Fprintf(stderr, "Довідка: %s repack -h\n", programName)
+		return exitUsage
+	}
+	file, err := fileio.ReadDataset(input)
+	if err != nil {
+		fmt.Fprintf(stderr, "помилка читання набору: %v\n", err)
+		return exitData
+	}
+	if _, err := file.Validate(); err != nil {
+		fmt.Fprintf(stderr, "помилка даних: %v\n", err)
+		return exitData
+	}
+	data, err := dataset.Encode(file)
+	if err != nil {
+		fmt.Fprintf(stderr, "помилка JSON: %v\n", err)
+		return exitData
+	}
+	if err := fileio.WriteNew(output, data); err != nil {
+		fmt.Fprintf(stderr, "помилка запису JSON: %v\n", err)
+		return exitData
+	}
+	fmt.Fprintf(stdout, "Набір перепаковано: %s → %s (%d значень)\n", input, output, len(file.Values))
+	return exitOK
+}
+
+func printRepackUsage(w io.Writer) {
+	fmt.Fprintf(w, `Використання:
+  %s repack --input JSON --output JSON
+
+Завантажує набір, перевіряє його за чинною схемою й записує в новий файл
+з відступом у два пробіли. Усі поля, зокрема час отримання й seed, зберігаються.
+Наявний файл --output не перезаписується.
+`, programName)
 }
 
 // samePath порівнює шляхи після приведення до абсолютного вигляду.
@@ -395,6 +478,7 @@ func printUsage(w io.Writer) {
 
 Підкоманди:
   analyze   проаналізувати висоти хвиль (online — генератор, offline — JSON-файл)
+  repack    переписати JSON-набір з відступом у два пробіли
   help      показати цю довідку
   version   показати версію
 
@@ -403,8 +487,9 @@ func printUsage(w io.Writer) {
   %s analyze --count 20 --subject "Чорне море" --seed 42 --save dataset.json
   %s analyze --mode offline
   %s analyze --mode offline --input dataset.json --report report.html
+  %s repack --input WAVES.json --output PRETTY.json
   %s analyze -h
-`, programName, version, variantInfo, programName, programName, programName, programName, programName, programName)
+`, programName, version, variantInfo, programName, programName, programName, programName, programName, programName, programName)
 }
 
 func printAnalyzeUsage(w io.Writer) {
